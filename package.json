@@ -4,6 +4,8 @@
   "description": "A lightweight OCPP 1.6J Central System implementation built with Node.js and TypeScript.",
   "main": "index.js",
   "scripts": {
+    "build": "tsc",
+    "start": "node dist/main.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "repository": {
