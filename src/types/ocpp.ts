@@ -1,6 +1,18 @@
-export interface OCPP {
-  messageType: number;
+export interface OcppCall {
+  messageType: 2;
   messageId: string;
   action: string;
   payload: Record<string, unknown>;
+}
+
+export interface OcppCallResult {
+  messageType: 3;
+  messageId: string;
+  payload: object;
+}
+
+export interface BootNotificationResponse {
+  currentTime: string;
+  interval: number;
+  status: "Accepted" | "Pending" | "Rejected";
 }

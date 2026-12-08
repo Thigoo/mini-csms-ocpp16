@@ -1,7 +1,7 @@
-import type { OCPP } from "../types/ocpp.js";
+import type { OcppCall } from "../types/ocpp.js";
 import { isRecord } from "../utils/validation.js";
 
-export const parseOcppMessage = (rawMessage: string): OCPP => {
+export const parseOcppMessage = (rawMessage: string): OcppCall => {
   let parsedMessage: unknown;
 
   try {
@@ -39,8 +39,8 @@ export const parseOcppMessage = (rawMessage: string): OCPP => {
     throw new Error("Invalid OCPP payload format");
   }
 
-  const message = {
-    messageType,
+  const message: OcppCall = {
+    messageType: 2,
     messageId,
     action,
     payload,
