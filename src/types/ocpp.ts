@@ -16,3 +16,7 @@ export interface BootNotificationResponse {
   interval: number;
   status: "Accepted" | "Pending" | "Rejected";
 }
+
+export interface HeartbeatResponse {
+  currentTime: string;
+}
