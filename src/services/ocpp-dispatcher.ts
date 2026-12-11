@@ -9,12 +9,11 @@ import type {
 export const dispatchOcppMessage = (
   ocppCall: OcppCall,
 ): BootNotificationResponse | HeartbeatResponse => {
-  const action = ocppCall.action;
-  switch (action) {
+  switch (ocppCall.action) {
     case "BootNotification":
-      return handleBootNotification(action);
+      return handleBootNotification(ocppCall);
     case "Heartbeat":
-      return handleHeartbeat(action);
+      return handleHeartbeat(ocppCall);
     default:
       throw new Error("Unsupported OCPP action");
   }

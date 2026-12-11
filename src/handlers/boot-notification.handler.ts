@@ -1,9 +1,9 @@
 import type { BootNotificationResponse, OcppCall } from "../types/ocpp.js";
 
 export const handleBootNotification = (
-  action: string,
+  message: OcppCall,
 ): BootNotificationResponse => {
-  if (action !== "BootNotification") {
+  if (message.action !== "BootNotification") {
     throw new Error("Invalid action for BootNotification handler");
   }
   const currentTime = new Date().toISOString();
