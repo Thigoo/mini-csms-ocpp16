@@ -20,3 +20,12 @@ export interface BootNotificationResponse {
 export interface HeartbeatResponse {
   currentTime: string;
 }
+
+export interface StatusNotificationRequest {
+  connectorId: number;
+  errorCode: string;
+  status: string;
+  timestamp: Date;
+}
+
+export type StatusNotificationResponse = Record<string, never>;
