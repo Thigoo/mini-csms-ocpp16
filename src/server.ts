@@ -1,8 +1,9 @@
 import { createServer } from "node:http";
-import { WebSocketServer } from "ws";
+import { WebSocketServer, WebSocket } from "ws";
 import { parseOcppMessage } from "./services/ocpp-parser.js";
 import { dispatchOcppMessage } from "./services/ocpp-dispatcher.js";
 import { buildOcppCallResult } from "./services/ocpp-response-builder.js";
+import type { IncomingMessage } from "node:http";
 
 const PORT = 3000;
 
@@ -11,9 +12,19 @@ const server = createServer((req, res) => {
   res.end("Mini CSMS - HTTP Server");
 });
 
-const ws = new WebSocketServer({ server });
+const handleProtocols = (protocols: Set<string>) => {
+  if (protocols.has("ocpp1.6")) return "ocpp1.6";
+  return false;
+};
 
-ws.on("connection", (ws, req) => {
+const ws = new WebSocketServer({ server, handleProtocols: handleProtocols });
+
+ws.on("connection", (ws: WebSocket, req: IncomingMessage) => {
+  if (ws.protocol !== "ocpp1.6") {
+    console.error("Unsupported WebSocket subprotocol");
+    ws.close();
+    return;
+  }
   console.log(`Station connected: ${req.url}`);
   ws.on("message", (data, isBinary) => {
     if (isBinary) {
