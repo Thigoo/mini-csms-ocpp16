@@ -29,3 +29,20 @@ export interface StatusNotificationRequest {
 }
 
 export type StatusNotificationResponse = Record<string, never>;
+
+export interface AuthorizeRequest {
+  idTag: string;
+}
+
+export type AuthorizationStatus =
+  | "Accepted"
+  | "Blocked"
+  | "Expired"
+  | "Invalid"
+  | "ConcurrentTx";
+
+export interface AuthorizeResponse {
+  idTagInfo: {
+    status: AuthorizationStatus;
+  };
+}

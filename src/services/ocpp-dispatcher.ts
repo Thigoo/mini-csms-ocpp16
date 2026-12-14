@@ -1,7 +1,9 @@
+import { handleAuthorize } from "../handlers/authorize.handler.js";
 import { handleBootNotification } from "../handlers/boot-notification.handler.js";
 import { handleHeartbeat } from "../handlers/heartbeat.handler.js";
 import { handleStatusNotification } from "../handlers/status-notification.handle.js";
 import type {
+  AuthorizeResponse,
   BootNotificationResponse,
   HeartbeatResponse,
   OcppCall,
@@ -13,7 +15,8 @@ export const dispatchOcppMessage = (
 ):
   | BootNotificationResponse
   | HeartbeatResponse
-  | StatusNotificationResponse => {
+  | StatusNotificationResponse
+  | AuthorizeResponse => {
   switch (ocppCall.action) {
     case "BootNotification":
       return handleBootNotification(ocppCall);
@@ -21,6 +24,8 @@ export const dispatchOcppMessage = (
       return handleHeartbeat(ocppCall);
     case "StatusNotification":
       return handleStatusNotification(ocppCall);
+    case "Authorize":
+      return handleAuthorize(ocppCall);
     default:
       throw new Error("Unsupported OCPP action");
   }
