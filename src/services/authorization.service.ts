@@ -9,5 +9,3 @@ export const authorizeTag = (idTag: string): AuthorizationStatus => {
   }
   return "Invalid";
 };
-
-authorizeTag("RFID-12345");
