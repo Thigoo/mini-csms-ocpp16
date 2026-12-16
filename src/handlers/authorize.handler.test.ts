@@ -29,17 +29,13 @@ describe("handleAuthorize", () => {
   it("should throw an error when idTag is missing", () => {
     const message = createMessage({});
 
-    expect(() => handleAuthorize(message)).toThrow(
-      "idTag does not exist or has an unsupported format",
-    );
+    expect(() => handleAuthorize(message)).toThrow("Invalid idTag");
   });
 
   it("should throw an error when idTag is not a string", () => {
     const message = createMessage({ idTag: 123456 });
 
-    expect(() => handleAuthorize(message)).toThrow(
-      "idTag does not exist or has an unsupported format",
-    );
+    expect(() => handleAuthorize(message)).toThrow("Invalid idTag");
   });
 
   it("should throw an error when the action is incorrect", () => {

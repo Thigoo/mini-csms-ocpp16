@@ -46,3 +46,25 @@ export interface AuthorizeResponse {
     status: AuthorizationStatus;
   };
 }
+
+export interface StartTransactionRequest {
+  connectorId: number;
+  idTag: string;
+  meterStart: number;
+  timestamp: string;
+}
+
+export interface Transaction {
+  transactionId: number;
+  connectorId: number;
+  idTag: string;
+  meterStart: number;
+  timestamp: string;
+}
+
+export interface StartTransactionResponse {
+  transactionId: number;
+  idTagInfo: {
+    status: AuthorizationStatus;
+  };
+}
