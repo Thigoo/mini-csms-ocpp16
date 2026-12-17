@@ -1,5 +1,9 @@
 import { describe, it, expect } from "vitest";
-import { buildOcppCallResult } from "./ocpp-response-builder.js";
+import {
+  buildOcppCallError,
+  buildOcppCallResult,
+} from "./ocpp-response-builder.js";
+import { OcppError } from "../errors/ocpp.error.js";
 
 describe("OCPP Response Builder", () => {
   it("should build a valid OCPP CALLRESULT message", () => {
@@ -39,5 +43,45 @@ describe("OCPP Response Builder", () => {
     const parsedResult = JSON.parse(result);
 
     expect(parsedResult[2]).toEqual(payload);
+  });
+});
+
+describe("buildOcppCallError", () => {
+  it("should build a valid OCPP CALLERROR message", () => {
+    const error = new OcppError("TypeConstraintViolation", "Invalid idTag", {
+      field: "idTag",
+      received: 12345,
+    });
+
+    const response = buildOcppCallError("message-001", error);
+
+    expect(JSON.parse(response)).toEqual([
+      4,
+      "message-001",
+      "TypeConstraintViolation",
+      "Invalid idTag",
+      {
+        field: "idTag",
+        received: 12345,
+      },
+    ]);
+  });
+
+  it("should preserve the original message ID", () => {
+    const error = new OcppError("FormationViolation", "Invalid payload");
+
+    const response = JSON.parse(
+      buildOcppCallError("original-message-id", error),
+    );
+
+    expect(response[1]).toBe("original-message-id");
+  });
+
+  it("should use empty details when no details are provided", () => {
+    const error = new OcppError("FormationViolation", "Invalid payload");
+
+    const response = JSON.parse(buildOcppCallError("message-002", error));
+
+    expect(response[4]).toEqual({});
   });
 });

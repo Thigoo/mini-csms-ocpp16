@@ -1,4 +1,5 @@
-import { OcppCallResult } from "../types/ocpp.js";
+import { OcppError } from "../errors/ocpp.error.js";
+import { OcppCallError, OcppCallResult } from "../types/ocpp.js";
 
 export const buildOcppCallResult = (
   messageId: string,
@@ -18,4 +19,27 @@ export const buildOcppCallResult = (
   const callResult = JSON.stringify(responseArray);
 
   return callResult;
+};
+
+export const buildOcppCallError = (
+  messageId: string,
+  error: OcppError,
+): string => {
+  const response: OcppCallError = {
+    messageType: 4,
+    messageId,
+    errorCode: error.errorCode,
+    errorDescription: error.message,
+    errorDetails: error.details,
+  };
+
+  const callError = JSON.stringify([
+    response.messageType,
+    response.messageId,
+    response.errorCode,
+    response.errorDescription,
+    response.errorDetails,
+  ]);
+
+  return callError;
 };

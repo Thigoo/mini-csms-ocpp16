@@ -1,3 +1,5 @@
+import { OcppErrorCode } from "../errors/ocpp.error.js";
+
 export interface OcppCall {
   messageType: 2;
   messageId: string;
@@ -9,6 +11,14 @@ export interface OcppCallResult {
   messageType: 3;
   messageId: string;
   payload: object;
+}
+
+export interface OcppCallError {
+  messageType: 4;
+  messageId: string;
+  errorCode: OcppErrorCode;
+  errorDescription: string;
+  errorDetails: Record<string, unknown>;
 }
 
 export interface BootNotificationResponse {

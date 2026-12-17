@@ -2,8 +2,13 @@ import { createServer } from "node:http";
 import { WebSocketServer, WebSocket } from "ws";
 import { parseOcppMessage } from "./services/ocpp-parser.js";
 import { dispatchOcppMessage } from "./services/ocpp-dispatcher.js";
-import { buildOcppCallResult } from "./services/ocpp-response-builder.js";
+import {
+  buildOcppCallError,
+  buildOcppCallResult,
+} from "./services/ocpp-response-builder.js";
 import type { IncomingMessage } from "node:http";
+import { OcppCall } from "./types/ocpp.js";
+import { OcppError } from "./errors/ocpp.error.js";
 
 const PORT = 3000;
 
@@ -33,15 +38,34 @@ ws.on("connection", (ws: WebSocket, req: IncomingMessage) => {
       );
       return;
     }
+
+    let parsedMessage: OcppCall;
+
     try {
       const rawMessage = data.toString();
-      const parsedMessage = parseOcppMessage(rawMessage);
+      parsedMessage = parseOcppMessage(rawMessage);
+    } catch (error) {
+      console.error("Failed to parse OCPP message:", error);
+      ws.close();
+      return;
+    }
+
+    try {
       const response = dispatchOcppMessage(parsedMessage);
       const callResult = buildOcppCallResult(parsedMessage.messageId, response);
+
       ws.send(callResult);
-    } catch (e) {
-      console.error(e);
-      ws.close();
+    } catch (error) {
+      console.error("Failed to process OCPP message:", error);
+
+      const ocppError =
+        error instanceof OcppError
+          ? error
+          : new OcppError("InternalError", "An internal error occurred.");
+
+      const callError = buildOcppCallError(parsedMessage.messageId, ocppError);
+
+      ws.send(callError);
     }
   });
   ws.on("close", () => {
