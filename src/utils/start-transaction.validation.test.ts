@@ -15,13 +15,46 @@ describe("validateStartTransactionRequest", () => {
     expect(result).toEqual(validPayload);
   });
 
-  it("should reject an invalid connectorId", () => {
+  it("should reject an invalid connectorId type", () => {
     expect(() =>
       validateStartTransactionRequest({
         ...validPayload,
         connectorId: "1",
       }),
-    ).toThrow("Invalid connectorId");
+    ).toThrow(
+      expect.objectContaining({ errorCode: "TypeConstraintViolation" }),
+    );
+  });
+
+  it("should reject a connectorId value equal to zero", () => {
+    expect(() =>
+      validateStartTransactionRequest({
+        ...validPayload,
+        connectorId: 0,
+      }),
+    ).toThrow(
+      expect.objectContaining({ errorCode: "PropertyConstraintViolation" }),
+    );
+  });
+
+  it("should reject an undefined connectorId value", () => {
+    expect(() =>
+      validateStartTransactionRequest({
+        ...validPayload,
+        connectorId: undefined,
+      }),
+    ).toThrow(expect.objectContaining({ errorCode: "FormationViolation" }));
+  });
+
+  it("should reject a negative connectorId value", () => {
+    expect(() =>
+      validateStartTransactionRequest({
+        ...validPayload,
+        connectorId: -1,
+      }),
+    ).toThrow(
+      expect.objectContaining({ errorCode: "PropertyConstraintViolation" }),
+    );
   });
 
   it("should reject an invalid idTag", () => {
@@ -30,7 +63,7 @@ describe("validateStartTransactionRequest", () => {
         ...validPayload,
         idTag: 12345,
       }),
-    ).toThrow("Invalid idTag");
+    ).toThrow("idTag must be a string");
   });
 
   it("should reject an invalid meterStart", () => {

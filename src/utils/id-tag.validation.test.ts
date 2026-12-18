@@ -1,24 +1,53 @@
 import { describe, it, expect } from "vitest";
-import { isValidIdTag } from "./validation.js";
+import { validateIdTag } from "./validation.js";
 
-describe("isValidIdTag", () => {
-  it("should accept a valid RFID tag", () => {
-    expect(isValidIdTag("RFID-123456")).toBe(true);
+describe("validateIdTag", () => {
+  it("should reject an undefined idTag", () => {
+    const idTag = undefined;
+    expect(() => validateIdTag(idTag)).toThrow(
+      expect.objectContaining({
+        errorCode: "FormationViolation",
+      }),
+    );
   });
 
-  it("should reject an empty string", () => {
-    expect(isValidIdTag("")).toBe(false);
+  it("should reject an invalid idTag type", () => {
+    const idTag = 12345;
+    expect(() => validateIdTag(idTag)).toThrow(
+      expect.objectContaining({
+        errorCode: "TypeConstraintViolation",
+      }),
+    );
   });
 
-  it("should reject a non-string value", () => {
-    expect(isValidIdTag(123456)).toBe(false);
+  it("should reject an empty string idTag", () => {
+    const idTag = "";
+    expect(() => validateIdTag(idTag)).toThrow(
+      expect.objectContaining({
+        errorCode: "PropertyConstraintViolation",
+      }),
+    );
   });
 
-  it("should reject a string containing only whitespace", () => {
-    expect(isValidIdTag("   ")).toBe(false);
+  it("should validate the number of characters", () => {
+    const idTag = "RFID-123456789012345678901";
+    expect(() => validateIdTag(idTag)).toThrow(
+      expect.objectContaining({
+        errorCode: "PropertyConstraintViolation",
+      }),
+    );
   });
 
-  it("should reject a string longer than 20 characters", () => {
-    expect(isValidIdTag("123456789012345678901")).toBe(false);
+  it("should return a correct idTag", () => {
+    const idTag = "RFID-123456";
+    expect(validateIdTag(idTag)).toBe(idTag);
+  });
+
+  it("should reject an idTag containing only whitespace", () => {
+    expect(() => validateIdTag("   ")).toThrow(
+      expect.objectContaining({
+        errorCode: "PropertyConstraintViolation",
+      }),
+    );
   });
 });
